@@ -4,7 +4,7 @@ namespace Brannox.Tray;
 
 public sealed class BrannoxTrayContext : ApplicationContext, IStatusSink
 {
-    private readonly NotifyIcon _trayIcon;
+    private readonly TrayIcon _trayIcon;
     private readonly TaskbarButton _taskbarButton;
     private readonly ToolStripMenuItem _toggleItem;
     private readonly SynchronizationContext _ui;
@@ -22,11 +22,8 @@ public sealed class BrannoxTrayContext : ApplicationContext, IStatusSink
         var menu = new ContextMenuStrip();
         menu.Items.Add(_toggleItem);
         menu.Items.Add(new ToolStripMenuItem("Exit", null, (_, _) => RequestExit()));
-        _trayIcon = new NotifyIcon { ContextMenuStrip = menu };
-        _trayIcon.MouseClick += (_, click) =>
-        {
-            if (click.Button == MouseButtons.Left) Toggle();
-        };
+        _trayIcon = new TrayIcon(menu);
+        _trayIcon.Clicked += Toggle;
         _taskbarButton = new TaskbarButton();
         _taskbarButton.Clicked += Toggle;
         _taskbarButton.FormClosing += (_, closing) =>
@@ -36,7 +33,6 @@ public sealed class BrannoxTrayContext : ApplicationContext, IStatusSink
             RequestExit();
         };
         Show(AssistantStatus.Off);
-        _trayIcon.Visible = true;
         _taskbarButton.Show();
     }
 
@@ -48,8 +44,7 @@ public sealed class BrannoxTrayContext : ApplicationContext, IStatusSink
     {
         if (_exiting) return;
         var icon = TrayIconPainter.For(status);
-        _trayIcon.Icon = icon;
-        _trayIcon.Text = $"Brannox ({status.ToString().ToLowerInvariant()})";
+        _trayIcon.Show(icon, $"Brannox ({status.ToString().ToLowerInvariant()})");
         _taskbarButton.Icon = icon;
         _toggleItem.Text = _session is null ? "Start listening" : "Stop listening";
     }
@@ -96,7 +91,6 @@ public sealed class BrannoxTrayContext : ApplicationContext, IStatusSink
         catch (TimeoutException)
         {
         }
-        _trayIcon.Visible = false;
         _trayIcon.Dispose();
         _taskbarButton.Close();
         ExitThread();
