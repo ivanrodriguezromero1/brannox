@@ -28,7 +28,7 @@ public sealed class UtteranceDetector(UtteranceDetectionOptions options, int byt
         }
 
         _speech.Write(samples);
-        _voicedMilliseconds += loud ? chunkMilliseconds : 0;
+        _voicedMilliseconds += loud && VoicePitch.IsPresent(samples, bytesPerSecond / 2) ? chunkMilliseconds : 0;
         _silentMilliseconds = loud ? 0 : _silentMilliseconds + chunkMilliseconds;
 
         var tooLong = ToMilliseconds(_speech.Length) >= options.MaxUtteranceMilliseconds;

@@ -11,5 +11,5 @@ public enum AssistantStatus
 
 public interface IStatusSink
 {
-    void Report(AssistantStatus status, string? detail = null);
+    void Report(AssistantStatus status);
 }

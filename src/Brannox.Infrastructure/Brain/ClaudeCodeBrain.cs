@@ -4,7 +4,7 @@ using Brannox.Core.Ports;
 
 namespace Brannox.Infrastructure.Brain;
 
-public sealed class ClaudeCodeBrain(ClaudeCodeOptions options) : IAssistantBrain
+public sealed class ClaudeCodeBrain(ClaudeCodeOptions options, IActivityLog log) : IAssistantBrain
 {
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(60);
     private readonly SemaphoreSlim _turn = new(1, 1);
@@ -99,7 +99,9 @@ public sealed class ClaudeCodeBrain(ClaudeCodeOptions options) : IAssistantBrain
         {
             using var document = JsonDocument.Parse(line);
             var root = document.RootElement;
-            if (!root.TryGetProperty("type", out var type) || type.GetString() != "result") return;
+            if (!root.TryGetProperty("type", out var type)) return;
+            if (type.GetString() == "assistant") RecordActions(root);
+            if (type.GetString() != "result") return;
             var isError = root.TryGetProperty("is_error", out var error) && error.GetBoolean();
             var text = root.TryGetProperty("result", out var result) ? result.GetString() ?? string.Empty : string.Empty;
             if (isError) _pendingAnswer?.TrySetException(new InvalidOperationException(text));
@@ -107,6 +109,18 @@ public sealed class ClaudeCodeBrain(ClaudeCodeOptions options) : IAssistantBrain
         }
         catch (JsonException)
         {
+        }
+    }
+
+    private void RecordActions(JsonElement root)
+    {
+        if (!root.TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content)) return;
+        if (content.ValueKind != JsonValueKind.Array) return;
+        foreach (var block in content.EnumerateArray())
+        {
+            if (!block.TryGetProperty("type", out var type) || type.GetString() != "tool_use") continue;
+            var command = block.TryGetProperty("input", out var input) && input.TryGetProperty("command", out var text) ? text.GetString() : null;
+            log.Record("action", ("command", command));
         }
     }
 }

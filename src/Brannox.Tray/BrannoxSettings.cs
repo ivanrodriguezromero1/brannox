@@ -9,7 +9,8 @@ public sealed record BrannoxSettings(
     string Voice,
     string AutoHotkeyExecutable,
     string ChromeExecutable,
-    string AgentDirectory)
+    string AgentDirectory,
+    string LogDirectory)
 {
     public static BrannoxSettings FromEnvironment()
     {
@@ -25,7 +26,8 @@ public sealed record BrannoxSettings(
             Voice: Read("BRANNOX_VOICE", "en-GB-RyanNeural"),
             AutoHotkeyExecutable: Read("BRANNOX_AUTOHOTKEY", Path.Combine(local, "Programs", "AutoHotkey", "v2", "AutoHotkey64.exe")),
             ChromeExecutable: Read("BRANNOX_CHROME", Path.Combine(programs, "Google", "Chrome", "Application", "chrome.exe")),
-            AgentDirectory: Path.GetFullPath(Read("BRANNOX_AGENT_DIR", Path.Combine(AppContext.BaseDirectory, "agent"))));
+            AgentDirectory: Path.GetFullPath(Read("BRANNOX_AGENT_DIR", Path.Combine(AppContext.BaseDirectory, "agent"))),
+            LogDirectory: Path.GetFullPath(Read("BRANNOX_LOG_DIR", Path.Combine(local, "Brannox", "logs"))));
     }
 
     private static string Read(string name, string fallback)

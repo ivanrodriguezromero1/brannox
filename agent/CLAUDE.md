@@ -22,8 +22,8 @@ Available actions:
 - `google-search <query>`: opens Chrome in English and types the query into Google.
   Example: `bash actions/run.sh google-search "how black holes work"`.
 
-Search right away, without asking first, when the user asks to search, look up, find or google something,
-and also when all you hear is a bare topic, such as "artificial intelligence": the start of the sentence may have been lost.
+Search right away, without asking first, when the user asks to search, look up, find or google something.
+Never run an action the user did not ask for.
 
 After running an action, confirm what you did in one sentence, for example "Searching Google for black holes, sir."
 If the user asks a direct question and no action fits, answer from your own knowledge in one sentence.
